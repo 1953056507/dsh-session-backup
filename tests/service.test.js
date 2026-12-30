@@ -258,6 +258,7 @@ test('settings are validated and saved through the config editor', async () => {
       gitRemote: '',
       gitBranch: 'main',
       gitAutoPush: false,
+      gitProxy: '',
     })
 
     const saved = await service.updateSettings({ autoBackupMinutes: 60, maxSnapshots: 5 })
@@ -290,15 +291,21 @@ test('settings are validated and saved through the config editor', async () => {
       () => service.updateSettings({ gitBranch: '-bad..branch' }),
       (error) => error instanceof BackupError && error.code === 'INVALID_GIT_BRANCH',
     )
+    await assert.rejects(
+      () => service.updateSettings({ gitProxy: 'http://user:pass@127.0.0.1:7890' }),
+      (error) => error instanceof BackupError && error.code === 'INVALID_GIT_PROXY',
+    )
     const gitSaved = await service.updateSettings({
       gitRemote: 'https://github.com/example/private-vault.git',
       gitBranch: 'backups/main',
       gitAutoPush: true,
+      gitProxy: 'http://127.0.0.1:7890',
     })
     assert.equal(gitSaved.ok, true)
     assert.equal(gitSaved.settings.gitRemote, 'https://github.com/example/private-vault.git')
     assert.equal(gitSaved.settings.gitBranch, 'backups/main')
     assert.equal(gitSaved.settings.gitAutoPush, true)
+    assert.equal(gitSaved.settings.gitProxy, 'http://127.0.0.1:7890')
     const cleared = await service.updateSettings({ gitRemote: '' })
     assert.equal(cleared.settings.gitRemote, '')
     assert.equal(cleared.settings.gitAutoPush, false)

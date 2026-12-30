@@ -27,6 +27,7 @@ export const Config = Schema.object({
   gitRemote: Schema.string().default(DEFAULTS.gitRemote).volatile(),
   gitBranch: Schema.string().default(DEFAULTS.gitBranch).volatile(),
   gitAutoPush: Schema.boolean().default(DEFAULTS.gitAutoPush).volatile(),
+  gitProxy: Schema.string().default(DEFAULTS.gitProxy).volatile(),
 })
 
 export { DEFAULTS }

@@ -57,7 +57,7 @@ dsh plugin --profile desktop add link:C:/path/to/dsh-session-backup
    - **恢复**：默认只恢复缺失会话；勾选「同时覆盖已存在的空闲会话」后才会替换已存在的空闲会话；运行中的会话始终跳过；
    - **删除**：只删除备份目录中的该份快照，不影响当前会话、工作区或附件。
 4. **自动备份与保留策略**：选择自动备份间隔与最多保留份数后点 **保存设置**，设置会写入当前 profile 的 `session-backup` 配置行，并立即生效。
-5. **Git 私有仓库备份**（可选）：先在 GitHub 等平台创建**私有**仓库（快照包含完整会话与附件，不要使用公开仓库）；在「Git 私有仓库备份」中填写仓库地址、分支，按需勾选「备份完成后自动推送」，点 **保存 Git 设置**。之后可用 **推送到 Git** / **从 Git 拉取**；凭据走本机 Git 凭据助手（例如 GitHub CLI 的 `gh auth login` 或系统 Git Credential Manager），仓库地址中不要内嵌 Token。
+5. **Git 私有仓库备份**（可选）：先在 GitHub 等平台创建**私有**仓库（快照包含完整会话与附件，不要使用公开仓库）；在「Git 私有仓库备份」中填写仓库地址、分支，网络需要时填写代理，按需勾选「备份完成后自动推送」，点 **保存 Git 设置**。之后可用 **推送到 Git** / **从 Git 拉取**；凭据走本机 Git 凭据助手（例如 GitHub CLI 的 `gh auth login` 或系统 Git Credential Manager），仓库地址中不要内嵌 Token。
 
 ### 代理工具 `session_backup`
 
@@ -119,6 +119,7 @@ dsh plugin --profile desktop add link:C:/path/to/dsh-session-backup
 | `gitRemote`* | 空（未配置） | Git 私有仓库地址：支持 `https://`、`ssh://`、`git@host:repo` 或本机绝对路径；禁止在 URL 中内嵌用户名/密码/Token |
 | `gitBranch`* | `main` | 推送/拉取使用的分支名 |
 | `gitAutoPush`* | `false` | 创建快照后是否自动推送到 `gitRemote`；`gitRemote` 为空时自动关闭 |
+| `gitProxy`* | 空（直连） | 推送/拉取时使用的代理，支持 `http://`、`https://`、`socks5://`、`socks5h://`；禁止内嵌用户名/密码 |
 
 `*` 为 `volatile` 字段，可在界面保存后即时生效，无需重启；`backupDir` 非 volatile，修改后由 DSH 重载插件。
 
@@ -134,6 +135,7 @@ dsh plugin --profile desktop add link:C:/path/to/dsh-session-backup
     gitRemote: https://github.com/your-account/dsh-session-backup-vault.git
     gitBranch: main
     gitAutoPush: true
+    gitProxy: http://127.0.0.1:7890
 ```
 
 ## HTTP 接口
@@ -147,7 +149,7 @@ dsh plugin --profile desktop add link:C:/path/to/dsh-session-backup
 | `POST /session-backup/api/create` | 创建快照，可带 `{ "note": "..." }` |
 | `POST /session-backup/api/restore` | 恢复，参数 `snapshotId`、可选 `sessionIds`、`replace` |
 | `POST /session-backup/api/delete` | 删除快照，参数 `snapshotId` |
-| `POST /session-backup/api/settings` | 保存 `autoBackupMinutes`、`maxSnapshots`、`gitRemote`、`gitBranch`、`gitAutoPush` |
+| `POST /session-backup/api/settings` | 保存 `autoBackupMinutes`、`maxSnapshots`、`gitRemote`、`gitBranch`、`gitAutoPush`、`gitProxy` |
 | `POST /session-backup/api/git/push` | 增量推送本地快照到已配置的 Git 私有仓库 |
 | `POST /session-backup/api/git/pull` | 从 Git 私有仓库拉取本地缺失且校验通过的快照 |
 
@@ -168,6 +170,7 @@ npm run check   # 包结构、语法、双语文案键、主题 token 使用检�
 - 若快照生成期间有会话仍在持续追加新事件，快照只保证读取那一刻的一致前缀；之后的新事件需要下一次备份。
 - 快照不做加密或压缩；海量附件会按原始大小占用磁盘。
 - Git 备份需要本机可执行的 `git` 与可用凭据；Git 推送是增量的，不会把本地删除或保留策略同步成远端删除（远端历史快照会保留，可在仓库中手动清理）。
+- 若网络环境需要代理才能访问 GitHub，请在「代理（可选）」或 `gitProxy` 中填写；它只传给插件启动的 `git` 子进程，不会写入快照。
 - 多设备同时推送发生非快进冲突时会重新拉取并重试一次；若另一设备仍在并发写入，可稍后重试。
 - 插件无法判断 Git 托管平台上的仓库可见性；使用前请自行确认 `gitRemote` 指向私有仓库，且不要将 Token 写进 URL。
 

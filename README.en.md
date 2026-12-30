@@ -49,7 +49,7 @@ On Windows, prefer an ASCII link path without spaces for local `link:` installs.
    - **Restore** restores missing sessions by default. Check **Also replace existing idle sessions** to replace idle existing sessions. Live sessions are always skipped;
    - **Delete** removes only that snapshot directory, never current sessions, workspaces or attachments.
 4. **Automatic backup and retention** settings are saved into the current profile's `session-backup` configuration row and take effect immediately.
-5. **Private Git repository backup** (optional): first create a **private** repository on GitHub or another host (snapshots contain complete conversations and attachments; never use a public repository). In **Git private repository backup**, enter the repository URL and branch, enable **Push automatically after creating a backup** if wanted, and choose **Save Git settings**. Then use **Push to Git** / **Pull from Git**. Credentials are supplied by your local Git credential helper (for example `gh auth login` or Git Credential Manager); do not embed tokens in the URL.
+5. **Private Git repository backup** (optional): first create a **private** repository on GitHub or another host (snapshots contain complete conversations and attachments; never use a public repository). In **Git private repository backup**, enter the repository URL and branch, fill in a proxy if your network needs one, enable **Push automatically after creating a backup** if wanted, and choose **Save Git settings**. Then use **Push to Git** / **Pull from Git**. Credentials are supplied by your local Git credential helper (for example `gh auth login` or Git Credential Manager); do not embed tokens in the URL.
 
 Agent tool actions:
 
@@ -103,6 +103,7 @@ Snapshots are written to a `.staging-*` directory and published with one rename 
 | `gitRemote`* | empty (not configured) | Private Git remote: `https://`, `ssh://`, `git@host:repo` or a local absolute path; embedded usernames/passwords/tokens are rejected |
 | `gitBranch`* | `main` | Branch used for pushes and pulls |
 | `gitAutoPush`* | `false` | Push automatically after creating a snapshot; forced off when `gitRemote` is empty |
+| `gitProxy`* | empty (direct connection) | Optional proxy for pushes/pulls: `http://`, `https://`, `socks5://` or `socks5h://`; embedded credentials are rejected |
 
 `*` fields are volatile and can be changed live from the UI. `backupDir` requires a plugin reload.
 
@@ -115,7 +116,7 @@ Routes are registered on DSH's authenticated WebServer and therefore use its exi
 - `POST /session-backup/api/create` (`{ "note": "..." }`)
 - `POST /session-backup/api/restore` (`snapshotId`, optional `sessionIds`, `replace`)
 - `POST /session-backup/api/delete` (`snapshotId`)
-- `POST /session-backup/api/settings` (`autoBackupMinutes`, `maxSnapshots`, `gitRemote`, `gitBranch`, `gitAutoPush`)
+- `POST /session-backup/api/settings` (`autoBackupMinutes`, `maxSnapshots`, `gitRemote`, `gitBranch`, `gitAutoPush`, `gitProxy`)
 - `POST /session-backup/api/git/push`
 - `POST /session-backup/api/git/pull`
 
@@ -138,6 +139,7 @@ No runtime third-party dependencies are bundled; `@deepseek-ai/schemastery` is o
 - Git backup requires a working local `git` executable and credentials. Pushes are additive: local deletions and retention pruning are not mirrored as remote deletions, so remote history is kept until cleaned manually in the repository.
 - Concurrent pushes retry once after re-fetching when a non-fast-forward rejection occurs; retry later if another device is still racing.
 - The plugin cannot verify repository visibility on the hosting service. Confirm that `gitRemote` points to a private repository and never put a token in its URL.
+- If your network needs a proxy to reach GitHub, set **Proxy (optional)** / `gitProxy`. It is passed only to the `git` subprocesses started by the plugin and is never written into snapshots.
 
 ## License
 

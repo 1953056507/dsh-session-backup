@@ -38,6 +38,7 @@ window.__ModuleLoader__.load({
         statsSnapshotsSub: "最多保留 {n} 份",
         statsProtectedSub: "跨快照累计",
         statsStorageSub: "仅保存在本机",
+        statsStorageSubGit: "已配置私有 Git 仓库",
         settingsTitle: "自动备份与保留策略",
         settingsDesc: "自动备份间隔从最近一份快照起计算；超过保留数量时优先清理最旧的快照。",
         settingsDirty: "有未保存的更改",
@@ -52,6 +53,8 @@ window.__ModuleLoader__.load({
         gitRemoteLabel: "仓库地址",
         gitRemotePlaceholder: "https://github.com/you/private-backup.git 或本机裸仓库路径",
         gitBranchLabel: "分支",
+        gitProxyLabel: "代理（可选）",
+        gitProxyPlaceholder: "http://127.0.0.1:7890",
         gitAutoPushLabel: "备份完成后自动推送",
         gitAutoPushHint: "关闭时需手动点击“推送到 Git”；开启后每次备份（含自动备份）都会尝试推送。",
         gitSave: "保存 Git 设置",
@@ -162,6 +165,7 @@ window.__ModuleLoader__.load({
         gitErrorNotConfigured: "尚未配置 Git 私有仓库。",
         gitErrorRemote: "Git 仓库地址无效；不要在其中内嵌用户名或令牌。",
         gitErrorBranch: "Git 分支名称无效。",
+        gitErrorProxy: "Git 代理地址无效；仅支持 http/https/socks5，且不能内嵌用户名或密码。",
         gitErrorNoSnapshots: "本地没有可推送的快照，请先创建备份。",
         gitErrorPush: "Git 推送失败，请检查仓库地址、分支和本机 Git 凭据。",
         gitErrorPull: "Git 拉取失败，请检查仓库地址、分支和本机 Git 凭据。",
@@ -213,6 +217,7 @@ window.__ModuleLoader__.load({
         statsSnapshotsSub: "Keep up to {n}",
         statsProtectedSub: "Across all snapshots",
         statsStorageSub: "Stored on this device",
+        statsStorageSubGit: "Private Git repository configured",
         settingsTitle: "Automatic backup and retention",
         settingsDesc: "Automatic backup timing is measured from the newest snapshot. The oldest snapshots are removed first when the limit is exceeded.",
         settingsDirty: "Unsaved changes",
@@ -227,6 +232,8 @@ window.__ModuleLoader__.load({
         gitRemoteLabel: "Repository URL",
         gitRemotePlaceholder: "https://github.com/you/private-backup.git or a local bare repo path",
         gitBranchLabel: "Branch",
+        gitProxyLabel: "Proxy (optional)",
+        gitProxyPlaceholder: "http://127.0.0.1:7890",
         gitAutoPushLabel: "Push automatically after creating a backup",
         gitAutoPushHint: "When off, use “Push to Git” manually. When on, every backup (including automatic ones) attempts a push.",
         gitSave: "Save Git settings",
@@ -337,6 +344,7 @@ window.__ModuleLoader__.load({
         gitErrorNotConfigured: "No Git repository is configured.",
         gitErrorRemote: "The Git repository URL is invalid. Do not embed usernames or tokens in it.",
         gitErrorBranch: "The Git branch name is invalid.",
+        gitErrorProxy: "The Git proxy URL is invalid. Use http/https/socks5 without embedded credentials.",
         gitErrorNoSnapshots: "There are no local snapshots to push. Create a backup first.",
         gitErrorPush: "Git push failed. Check the remote URL, branch and local Git credentials.",
         gitErrorPull: "Git pull failed. Check the remote URL, branch and local Git credentials.",
@@ -431,7 +439,7 @@ window.__ModuleLoader__.load({
       ".dshsb-settingsActions{display:flex;align-items:center;justify-content:flex-end;}",
       ".dshsb-gitCard{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border:.5px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);}",
       ".dshsb-gitHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}",
-      ".dshsb-gitFields{display:grid;grid-template-columns:minmax(0,2fr) minmax(140px,1fr);gap:12px;align-items:end;}",
+      ".dshsb-gitFields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(120px,.65fr) minmax(0,1.1fr);gap:12px;align-items:end;}",
       ".dshsb-gitFields .dshsb-noteInput{width:100%;}",
       ".dshsb-gitCheck{background:var(--dsw-alias-bg-base);}",
       ".dshsb-gitActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}",
@@ -585,6 +593,7 @@ window.__ModuleLoader__.load({
           GIT_NOT_CONFIGURED: "gitErrorNotConfigured",
           INVALID_GIT_REMOTE: "gitErrorRemote",
           INVALID_GIT_BRANCH: "gitErrorBranch",
+          INVALID_GIT_PROXY: "gitErrorProxy",
           NO_SNAPSHOTS_TO_PUSH: "gitErrorNoSnapshots",
           GIT_PUSH_FAILED: "gitErrorPush",
           GIT_PULL_FAILED: "gitErrorPull",
@@ -702,6 +711,7 @@ window.__ModuleLoader__.load({
         gitBranch: typeof (settings && settings.gitBranch) === "string" && settings.gitBranch.length > 0
           ? settings.gitBranch
           : "main",
+        gitProxy: typeof (settings && settings.gitProxy) === "string" ? settings.gitProxy : "",
         gitAutoPush: Boolean(settings && settings.gitAutoPush === true),
       };
     }
@@ -710,6 +720,7 @@ window.__ModuleLoader__.load({
       return Boolean(left && right)
         && String(left.gitRemote) === String(right.gitRemote)
         && String(left.gitBranch) === String(right.gitBranch)
+        && String(left.gitProxy) === String(right.gitProxy)
         && Boolean(left.gitAutoPush) === Boolean(right.gitAutoPush);
     }
 
@@ -1140,6 +1151,7 @@ window.__ModuleLoader__.load({
             body: {
               gitRemote: gitDraft.gitRemote.trim(),
               gitBranch: gitDraft.gitBranch.trim(),
+              gitProxy: gitDraft.gitProxy.trim(),
               gitAutoPush: gitDraft.gitAutoPush,
             },
           });
@@ -1373,6 +1385,26 @@ window.__ModuleLoader__.load({
                 onChange: (event) => setGitDraft((current) => ({
                   ...current,
                   gitBranch: event.target.value,
+                })),
+              }),
+            ),
+            h(
+              "label",
+              { className: "dshsb-field" },
+              h("span", null, t("gitProxyLabel")),
+              h("input", {
+                type: "text",
+                className: "dshsb-noteInput",
+                value: gitDraft.gitProxy,
+                placeholder: t("gitProxyPlaceholder"),
+                "aria-label": t("gitProxyLabel"),
+                maxLength: 300,
+                spellCheck: false,
+                autoComplete: "off",
+                disabled: busy !== null || !writable,
+                onChange: (event) => setGitDraft((current) => ({
+                  ...current,
+                  gitProxy: event.target.value,
                 })),
               }),
             ),
@@ -1938,7 +1970,13 @@ window.__ModuleLoader__.load({
               { className: "dshsb-stat", "data-dshsb-stat": "storage" },
               h("span", { className: "dshsb-statLabel" }, t("statsStorage")),
               h("strong", { className: "dshsb-statValue" }, formatBytes(data.stats.totalBytes)),
-              h("span", { className: "dshsb-statSub" }, t("statsStorageSub")),
+              h(
+                "span",
+                { className: "dshsb-statSub" },
+                t(String(data.settings && data.settings.gitRemote || "").trim().length > 0
+                  ? "statsStorageSubGit"
+                  : "statsStorageSub"),
+              ),
             ),
           ),
           h(

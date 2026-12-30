@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+- Add optional `gitProxy` setting for private Git pushes and pulls
+  (`http`, `https`, `socks5` or `socks5h`; embedded credentials are rejected).
+  The Plugins-page Git card and `POST /session-backup/api/settings` expose it.
+- Apply `gitProxy` consistently to every remote Git command, including the
+  push and the non-fast-forward retry path.
+- Show "private Git repository configured" on the backup storage stat when a
+  Git remote is set.
+
 ## 1.1.0
 
 - Add optional private Git repository backup. New volatile settings

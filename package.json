@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-backup",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "DSH session backup and restore: local snapshots plus private Git repository mirror, with workspace reattachment, attachment restore and safe rollback.",
   "license": "MIT",
   "type": "module",

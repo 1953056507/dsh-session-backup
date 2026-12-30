@@ -50,6 +50,7 @@ export function createFixture({ config = {} } = {}) {
     gitRemote: '',
     gitBranch: 'main',
     gitAutoPush: false,
+    gitProxy: '',
     ...config,
   }
   const entry = { id: 'session-backup', name: 'dsh-session-backup' }
