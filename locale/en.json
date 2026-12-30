@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session backup",
+    "description": "Back up and restore DSH sessions from a Plugins-page tab. Local snapshots keep complete logs, workspace ownership and referenced attachments, with automatic backup, retention, integrity checks and safe restore."
+  }
+}

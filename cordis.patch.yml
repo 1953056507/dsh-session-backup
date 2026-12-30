@@ -1,0 +1,9 @@
+# Bundle patch for dsh-session-backup.
+# The row id is also the configuration namespace used by the plugin's settings API.
+- insert:
+    - id: session-backup
+      name: dsh-session-backup
+      config:
+        backupDir: ""
+        autoBackupMinutes: 0
+        maxSnapshots: 20
